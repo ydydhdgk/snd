@@ -1,0 +1,162 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Создай свой сайт</title>
+<style>
+/* === Сброс стилей === */
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+}
+
+/* === Фон с градиентом и анимацией === */
+body {
+    min-height: 100vh;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    background: linear-gradient(-45deg, #1f1c2c, #928dab, #1f1c2c, #928dab);
+    background-size: 400% 400%;
+    animation: gradientBG 15s ease infinite;
+}
+
+/* === Анимация градиента === */
+@keyframes gradientBG {
+    0% { background-position: 0% 50%; }
+    50% { background-position: 100% 50%; }
+    100% { background-position: 0% 50%; }
+}
+
+/* === Стеклянный контейнер === */
+.container {
+    background: rgba(255, 255, 255, 0.1);
+    border: 1px solid rgba(255, 255, 255, 0.25);
+    border-radius: 24px;
+    backdrop-filter: blur(20px) saturate(180%);
+    -webkit-backdrop-filter: blur(20px) saturate(180%);
+    padding: 40px 30px;
+    width: 90%;
+    max-width: 400px;
+    text-align: center;
+    box-shadow: 0 8px 32px rgba(0,0,0,0.37);
+    color: white;
+}
+
+/* === Заголовок === */
+.container h2 {
+    margin-bottom: 25px;
+    font-size: 24px;
+    font-weight: 600;
+}
+
+/* === Поля формы === */
+.container input[type=file] {
+    display: block;
+    width: 100%;
+    margin: 15px 0;
+    padding: 14px;
+    border-radius: 12px;
+    border: 1px solid rgba(255,255,255,0.3);
+    background: rgba(255,255,255,0.05);
+    color: white;
+    cursor: pointer;
+    transition: all 0.2s ease;
+}
+.container input[type=file]:hover {
+    background: rgba(255,255,255,0.1);
+}
+
+/* === Стеклянная кнопка === */
+.glass-btn {
+    padding: 16px;
+    font-size: 18px;
+    font-weight: 600;
+    color: rgba(255,255,255,0.95);
+    background: rgba(255,255,255,0.06);
+    border: 1px solid rgba(255,255,255,0.22);
+    border-radius: 24px;
+    backdrop-filter: blur(20px) saturate(180%);
+    -webkit-backdrop-filter: blur(20px) saturate(180%);
+    box-shadow: 0 4px 12px rgba(0,0,0,0.25), inset 0 0 6px rgba(255,255,255,0.12);
+    cursor: pointer;
+    transition: all 0.2s ease;
+    margin-top: 20px;
+    width: 100%;
+}
+.glass-btn:hover { background: rgba(255,255,255,0.1); }
+.glass-btn:active {
+    transform: scale(0.96);
+    background: rgba(255,255,255,0.14);
+}
+
+/* === Статус загрузки === */
+#status {
+    margin-top: 20px;
+    font-size: 16px;
+    min-height: 24px;
+    word-break: break-word;
+}
+
+/* === Адаптация под маленькие экраны === */
+@media (max-width: 480px) {
+    .container {
+        padding: 30px 20px;
+        border-radius: 20px;
+    }
+    .container h2 {
+        font-size: 22px;
+    }
+    .glass-btn {
+        font-size: 17px;
+        padding: 14px;
+    }
+    .container input[type=file] {
+        padding: 12px;
+        font-size: 15px;
+    }
+}
+</style>
+</head>
+<body>
+
+<div class="container">
+    <h2>Создай свой сайт</h2>
+    <form id="uploadForm" enctype="multipart/form-data">
+        <input type="file" name="photo" accept=".jpg,.jpeg,.png" required>
+        <input type="file" name="music" accept=".mp3" required>
+        <button type="submit" class="glass-btn">Сохранить</button>
+    </form>
+    <div id="status"></div>
+</div>
+
+<script>
+const form = document.getElementById('uploadForm');
+const status = document.getElementById('status');
+
+form.addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const data = new FormData(form);
+    status.innerText = "Создание сайта...";
+
+    try {
+        const response = await fetch('/upload', { method: 'POST', body: data });
+        const result = await response.json();
+
+        if(result.success){
+            status.innerHTML = `✅ Сайт создан! <br>Ссылка: <a href="${result.url}" target="_blank">${result.url}</a>`;
+        } else {
+            status.innerText = `❌ Ошибка: ${result.error}`;
+        }
+    } catch (err) {
+        status.innerText = `❌ Ошибка сети или сервера`;
+        console.error(err);
+    }
+});
+</script>
+
+</body>
+</html>
